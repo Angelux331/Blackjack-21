@@ -3,6 +3,7 @@ const apiBase = "https://deckofcardsapi.com/api/deck";
 let deckId;
 let playerCards = [];
 let dealerCards = [];
+let hideDealerCard = true;
 
 const btnStart = document.getElementById("btn-start");
 const btnHit = document.getElementById("btn-hit");
@@ -20,6 +21,8 @@ btnStand.addEventListener("click", dealerTurn);
 
 async function startGame() {
   resetGame();
+
+  hideDealerCard = true;
 
   // Obtener nuevo deck
   const res = await fetch(`${apiBase}/new/shuffle/?deck_count=1`);
@@ -58,7 +61,7 @@ async function drawCard(hand, count = 1) {
 
 function updateDisplay() {
   showCards(playerArea, playerCards);
-  showCards(dealerArea, dealerCards);
+  showCards(dealerArea, dealerCards, hideDealerCard);
 
   const playerScore = calculateScore(playerCards);
   const dealerScore = calculateScore(dealerCards);
@@ -73,11 +76,19 @@ function updateDisplay() {
   if (dealerScore === 21) endGame("La casa tiene 21");
 }
 
-function showCards(area, cards) {
+function showCards(area, cards, hideSecond = false) {
   area.innerHTML = "";
-  cards.forEach((c) => {
+
+  cards.forEach((c, index) => {
     const img = document.createElement("img");
-    img.src = c.image;
+
+    // Si es el dealer, segunda carta y debe ocultarse
+    if (hideSecond && area === dealerArea && index === 1) {
+      img.src = "https://deckofcardsapi.com/static/img/back.png";
+    } else {
+      img.src = c.image;
+    }
+
     area.appendChild(img);
   });
 }
@@ -96,6 +107,7 @@ function calculateScore(hand) {
     } else {
       total += parseInt(value);
     }
+
   });
 
   while (total > 21 && aces > 0) {
@@ -114,6 +126,9 @@ async function dealerTurn() {
   btnHit.disabled = true;
   btnStand.disabled = true;
 
+  hideDealerCard = false;
+  updateDisplay();
+
   let dealerScore = calculateScore(dealerCards);
 
   while (dealerScore < 17) {
@@ -129,7 +144,7 @@ function decideWinner() {
   const playerScore = calculateScore(playerCards);
   const dealerScore = calculateScore(dealerCards);
 
-  if (dealerScore > 21) endGame("La casa excede 21 — Ganaste!");
+  if (dealerScore > 21) endGame("La casa excede 21 - Ganaste!");
   else if (dealerScore === playerScore) endGame("Empate");
   else if (playerScore > dealerScore) endGame("Ganaste!");
   else
@@ -137,7 +152,7 @@ function decideWinner() {
       "Perdiste JHASJKDHGFJASDGFHJASGDFHJASGDFASHJKDFGJHKSADFASJKGHDFJKASGDFJKHGSADJKFHGASHJKDFGASHJKDFG",
     );
 }
-
+ 
 function endGame(msg) {
   messageText.textContent = msg;
   btnHit.disabled = true;
