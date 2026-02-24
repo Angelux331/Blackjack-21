@@ -1,0 +1,41 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #2b2b2b;
+  color: #eee;
+  text-align: center;
+}
+
+.container {
+  margin-top: 40px;
+}
+
+.cards img {
+  width: 80px;
+  margin: 5px;
+}
+
+.buttons {
+  margin-top: 20px;
+}
+
+button {
+  padding: 10px 18px;
+  margin: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  background: #1b7fff;
+  color: white;
+}
+
+button:disabled {
+  background: #555;
+  cursor: not-allowed;
+}
+
+#message {
+  margin-top: 20px;
+  font-size: 20px;
+  font-weight: bold;
+}
